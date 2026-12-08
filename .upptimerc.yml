@@ -21,7 +21,53 @@ status-website:
   cname: status.tpsclear.co.uk
   name: TPSClear Status
   introTitle: "**TPSClear** service status"
-  introMessage: Live status for the TPSClear website, screening API, and HubSpot webhook receiver, checked every five minutes.
+  introMessage: Live status for the TPSClear website, screening API, and HubSpot webhook receiver, with uptime over the last 90 days. Uptime is measured by automated checks run from GitHub.
+  js: |
+    (function () {
+      if (window.__u90) return; window.__u90 = 1;
+      var REPO = "steffenVoll/tpsclear-status", START = "2026-08-10", DAYS = 90;
+      var raw = "https://raw.githubusercontent.com/" + REPO + "/master/history/summary.json";
+      var api = "https://api.github.com/repos/" + REPO + "/issues?state=all&labels=status&per_page=100";
+      var dayKey = function (d) { return d.toISOString().slice(0, 10); };
+      var days = [];
+      for (var i = DAYS - 1; i >= 0; i--) { var d = new Date(); d.setUTCDate(d.getUTCDate() - i); days.push(dayKey(d)); }
+      var from = new Date(days[0] + "T00:00:00Z");
+      var fmt = function (k) { return new Date(k + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+      var sites = null, incidents = null;
+      fetch(raw).then(function (r) { return r.json(); }).then(function (j) { sites = j; }).catch(function () {});
+      fetch(api).then(function (r) { return r.json(); }).then(function (j) {
+        incidents = Array.isArray(j) ? j.filter(function (x) { return !x.pull_request && new Date(x.created_at) >= from; }).length : null;
+      }).catch(function () {});
+      function bars(site) {
+        var down = {}, total = 0, counted = 0;
+        Object.keys(site.dailyMinutesDown || {}).forEach(function (k) { down[k.slice(0, 10)] = site.dailyMinutesDown[k]; });
+        var html = days.map(function (k) {
+          if (k < START) return '<i class="u90-none" title="' + fmt(k) + ': not yet monitored"></i>';
+          var m = down[k] || 0; total += m; counted++;
+          var c = m === 0 ? "u90-up" : m < 60 ? "u90-part" : "u90-down";
+          return '<i class="' + c + '" title="' + fmt(k) + ": " + (m === 0 ? "no downtime recorded" : m + " min down") + '"></i>';
+        }).join("");
+        var pct = counted ? (100 * (1 - total / (counted * 1440))).toFixed(2) : "";
+        return '<div class="u90-bars">' + html + '</div><div class="u90-legend"><span>90 days ago</span><span>' + pct + '% uptime</span><span>Today</span></div>';
+      }
+      function paint() {
+        var list = document.querySelector(".live-status");
+        if (!list || !sites) return;
+        list.querySelectorAll("article").forEach(function (a) {
+          if (a.querySelector(".u90")) return;
+          var h = a.querySelector("h4"); if (!h) return;
+          var site = sites.filter(function (s) { return h.textContent.indexOf(s.name) !== -1; })[0];
+          if (!site) return;
+          var el = document.createElement("section"); el.className = "u90"; el.innerHTML = bars(site); a.appendChild(el);
+        });
+        if (incidents !== null && !document.querySelector(".u90-note")) {
+          var p = document.createElement("p"); p.className = "u90-note";
+          p.textContent = incidents === 0 ? "No incidents in the last 90 days." : incidents + (incidents === 1 ? " incident" : " incidents") + " in the last 90 days.";
+          list.parentNode.insertBefore(p, list);
+        }
+      }
+      setInterval(paint, 1000);
+    })();
   css: >
     form.f.r { display: none !important; }
     .live-status article.graph { background-image: none !important; }
@@ -33,6 +79,14 @@ status-website:
     .live-status article.up h4::after { content: "Operational"; color: #2f855a; }
     .live-status article.degraded h4::after { content: "Degraded"; color: #b7791f; }
     .live-status article.down h4::after { content: "Down"; color: #c53030; }
+    .u90 { margin-top: 0.75rem; }
+    .u90-bars { display: flex; gap: 2px; height: 28px; }
+    .u90-bars i { flex: 1; border-radius: 2px; background: #2f855a; }
+    .u90-bars i.u90-part { background: #d69e2e; }
+    .u90-bars i.u90-down { background: #c53030; }
+    .u90-bars i.u90-none { background: #cbd5e0; }
+    .u90-legend { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.7; margin-top: 0.35rem; }
+    .u90-note { margin: 0 0 1rem; font-weight: 600; }
   navbar:
     - title: Status
       href: /
