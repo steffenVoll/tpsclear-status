@@ -87,6 +87,7 @@ status-website:
     .u90-bars i.u90-none { background: #cbd5e0; }
     .u90-legend { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.7; margin-top: 0.35rem; }
     .u90-note { margin: 0 0 1rem; font-weight: 600; }
+    @media (max-width: 600px) { .u90-bars { gap: 1px; } .u90-bars i { border-radius: 1px; } }
   navbar:
     - title: Status
       href: /
