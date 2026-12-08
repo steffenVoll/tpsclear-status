@@ -10,6 +10,7 @@ sites:
     showAverageResponseTime: false
   - name: REST API
     url: https://api.tpsclear.co.uk/v1/screen
+    icon: https://icons.duckduckgo.com/ip3/tpsclear.co.uk.ico
     showAverageResponseTime: false
   - name: MCP server
     url: https://tpsclear.co.uk/api/mcp
