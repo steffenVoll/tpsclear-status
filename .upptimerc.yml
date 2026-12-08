@@ -103,8 +103,8 @@ status-website:
     .live-status article.up h4::after { content: "Operational"; color: #2f855a; }
     .live-status article.degraded h4::after { content: "Degraded"; color: #b7791f; }
     .live-status article.down h4::after { content: "Down"; color: #c53030; }
-    .u90-group { border: 1px solid rgba(128,128,128,0.25); border-left: 4px solid #2f855a; border-radius: 4px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
-    .u90-group h3 { display: flex; justify-content: space-between; margin: 0 0 0.75rem; font-size: 1.1rem; }
+    .u90-group { background: var(--card-background-color); border: 1px solid var(--card-border-color); border-left: 4px solid var(--up-border-left-color); border-radius: 3.2px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .u90-group h3 { display: flex; justify-content: space-between; margin: 0 0 0.75rem; font-size: 1.1rem; font-weight: 600; align-items: center; }
     .u90-state { font-size: 0.9rem; }
     .u90-state.u90-up { color: #2f855a; }
     .u90-state.u90-degraded { color: #b7791f; }
